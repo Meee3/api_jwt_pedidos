@@ -1,0 +1,259 @@
+{
+    "info": {
+        "name": "Jitterbit API - Desafio Pedidos",
+        "description": "Coleção completa para testar a API REST de pedidos do Desafio Jitterbit.\n\n**Fluxo de uso:**\n1. Execute Register para criar um usuário\n2. Execute Login — o token será salvo automaticamente\n3. Execute as operações CRUD de pedidos\n\nOs campos do pedido são enviados em **português** e armazenados em **inglês**.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:3000",
+            "type": "string"
+        },
+        {
+            "key": "token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "orderId",
+            "value": "PED-001",
+            "type": "string"
+        }
+    ],
+    "item": [
+        {
+            "name": "Auth",
+            "description": "Endpoints de autenticação (públicos)",
+            "item": [
+                {
+                    "name": "Register - Criar Usuário",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"senha123\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/auth/register",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "register"
+                            ]
+                        },
+                        "description": "Registra um novo usuário no sistema."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Login - Obter Token",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const response = pm.response.json();",
+                                    "if (response.token) {",
+                                    "    pm.collectionVariables.set('token', response.token);",
+                                    "    console.log('Token salvo com sucesso!');",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"senha123\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "Autentica e retorna um token JWT. O token é automaticamente salvo na variável {{token}}."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Pedidos (Orders)",
+            "description": "CRUD de pedidos — requer autenticação JWT",
+            "item": [
+                {
+                    "name": "Criar Pedido (POST)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "const response = pm.response.json();",
+                                    "if (response.pedido && response.pedido.orderId) {",
+                                    "    pm.collectionVariables.set('orderId', response.pedido.orderId);",
+                                    "    console.log('orderId salvo:', response.pedido.orderId);",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"numeroPedido\": \"PED-001\",\n  \"valorTotal\": 350.75,\n  \"dataCriacao\": \"2026-03-08T10:00:00.000Z\",\n  \"items\": [\n    {\n      \"idItem\": \"PROD-A1\",\n      \"quantidadeItem\": 2,\n      \"valorItem\": 100.25\n    },\n    {\n      \"idItem\": \"PROD-B2\",\n      \"quantidadeItem\": 1,\n      \"valorItem\": 150.25\n    }\n  ]\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/order",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "order"
+                            ]
+                        },
+                        "description": "Cria um novo pedido. Os campos são enviados em **português** e mapeados para **inglês** internamente.\n\nO orderId do pedido criado é salvo automaticamente na variável {{orderId}}."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Listar Todos os Pedidos (GET)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/order/list",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "order",
+                                "list"
+                            ]
+                        },
+                        "description": "Retorna todos os pedidos cadastrados com seus itens."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Buscar Pedido por ID (GET)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/order/{{orderId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "order",
+                                "{{orderId}}"
+                            ]
+                        },
+                        "description": "Busca um pedido específico pelo orderId."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Atualizar Pedido (PUT)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"numeroPedido\": \"PED-001\",\n  \"valorTotal\": 500.00,\n  \"dataCriacao\": \"2026-03-08T15:00:00.000Z\",\n  \"items\": [\n    {\n      \"idItem\": \"PROD-C3\",\n      \"quantidadeItem\": 5,\n      \"valorItem\": 100.00\n    }\n  ]\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/order/{{orderId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "order",
+                                "{{orderId}}"
+                            ]
+                        },
+                        "description": "Atualiza um pedido existente. Os campos são enviados em **português** e mapeados para **inglês**.\n\nOs itens antigos são substituídos pelos novos."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Deletar Pedido (DELETE)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/order/{{orderId}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "order",
+                                "{{orderId}}"
+                            ]
+                        },
+                        "description": "Remove um pedido e todos os seus itens."
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ]
+}
